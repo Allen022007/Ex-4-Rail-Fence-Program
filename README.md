@@ -19,52 +19,93 @@ STEP-4: Arrange the characters of the keyword in sorted order and the correspond
 STEP-5: Read the characters row wise or column wise in the former order to get the cipher text.
 ## PROGRAM :
 ```
+
 #include <stdio.h>
 #include <string.h>
 
 int main()
 {
-    char text[100];
-    int key, i;
+    char text[100], cipher[100], decrypted[100];
+    char rail[100][100] = {0};
+    int key, i, j, row, dir, k = 0, len;
 
     printf("Enter the Plain Text: ");
-    scanf("%s", text);
+    scanf("%99s", text);
 
     printf("Enter the Key: ");
     scanf("%d", &key);
 
-    // Encryption
-    for (i = 0; text[i] != '\0'; i++)
+    len = strlen(text);
+
+    if (key < 2 || key > 100)
     {
-        if (text[i] >= 'A' && text[i] <= 'Z')
+        printf("Invalid Key");
+        return 0;
+    }
+
+    // Encryption
+    row = 0;
+    dir = 1;
+
+    for (i = 0; i < len; i++)
+    {
+        rail[row][i] = text[i];
+
+        if (row == 0)
+            dir = 1;
+        else if (row == key - 1)
+            dir = -1;
+
+        row += dir;
+    }
+
+    for (i = 0; i < key; i++)
+    {
+        for (j = 0; j < len; j++)
         {
-            text[i] = ((text[i] - 'A' + key) % 26 + 26) % 26 + 'A';
-        }
-        else if (text[i] >= 'a' && text[i] <= 'z')
-        {
-            text[i] = ((text[i] - 'a' + key) % 26 + 26) % 26 + 'a';
+            if (rail[i][j] != 0)
+                cipher[k++] = rail[i][j];
         }
     }
 
-    printf("Cipher Text: %s\n", text);
+    cipher[k] = '\0';
+
+    printf("Cipher Text: %s\n", cipher);
 
     // Decryption
-    for (i = 0; text[i] != '\0'; i++)
+    k = 0;
+
+    for (i = 0; i < key; i++)
     {
-        if (text[i] >= 'A' && text[i] <= 'Z')
+        for (j = 0; j < len; j++)
         {
-            text[i] = ((text[i] - 'A' - key) % 26 + 26) % 26 + 'A';
-        }
-        else if (text[i] >= 'a' && text[i] <= 'z')
-        {
-            text[i] = ((text[i] - 'a' - key) % 26 + 26) % 26 + 'a';
+            if (rail[i][j] != 0)
+                rail[i][j] = cipher[k++];
         }
     }
 
-    printf("Decrypted Text: %s\n", text);
+    row = 0;
+    dir = 1;
+
+    for (i = 0; i < len; i++)
+    {
+        decrypted[i] = rail[row][i];
+
+        if (row == 0)
+            dir = 1;
+        else if (row == key - 1)
+            dir = -1;
+
+        row += dir;
+    }
+
+    decrypted[len] = '\0';
+
+    printf("Decrypted Text: %s\n", decrypted);
 
     return 0;
 }
+
 ```
 ## OUTPUT :
 
